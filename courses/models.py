@@ -21,3 +21,11 @@ class Course(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+
+
+class Enrollment(models.Model):
+    id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    course = models.ForeignKey(Course,on_delete=models.CASCADE)
+    joined_date = models.DateField(auto_now_add=True)

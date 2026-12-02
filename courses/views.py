@@ -9,5 +9,8 @@ class CourseViewSet(ModelViewSet):
 
     def get_queryset(self):
         return Course.objects.filter(instructor__id=self.request.user.id)
+
+    def perform_create(self, serializer):
+        return serializer.save(instructor=self.request.user)
     
     
