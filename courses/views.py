@@ -9,9 +9,11 @@ from rest_framework.mixins import (ListModelMixin,
                                    CreateModelMixin,
                                    DestroyModelMixin)
 from rest_framework.generics import ListCreateAPIView,DestroyAPIView
+from rest_framework.views import APIView
+from rest_framework.viewsets import GenericViewSet
 from django.db.models import Q
 from .models import Course,Enrollment
-from .serializers import CourseSerializer,JoinCodeSerializer
+from .serializers import CourseSerializer,JoinCodeSerializer,EnrollmentSerializer
 from .permissions import IsCourseInstructor
 # Create your views here.
 
@@ -33,6 +35,29 @@ class CourseViewSet(ModelViewSet):
         else:
             permission_classes = [IsAuthenticated]
         return [permission() for permission in permission_classes]
+
+
+
+
+class EnrollmentApiView(ListModelMixin,CreateModelMixin,DestroyModelMixin,GenericViewSet):
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if self.action == 'list':
+            return Enrollment.objects.select_related('course','user').filter(user=self.request.user)
+        return Enrollment.objects.select_related('course','user').filter(Q(user=self.request.user)|Q(course__instructor=self.request.user))
+
+    def get_serializer_class(self):
+        if self.action == 'create':
+            return JoinCodeSerializer
+        return EnrollmentSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        enrollment = serializer.save()
+        serializer = EnrollmentSerializer(enrollment,context={'request':request})
+        return Response(serializer.data,status=status.HTTP_201_CREATED)
 
 
     
