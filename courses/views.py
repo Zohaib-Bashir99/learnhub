@@ -22,7 +22,7 @@ class CourseViewSet(ModelViewSet):
     # permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return Course.objects.filter(Q(instructor__id=self.request.user.id)|Q(enrollments__user=self.request.user.id)).distinct()
+        return Course.objects.select_related('instructor').filter(Q(instructor__id=self.request.user.id)|Q(enrollments__user=self.request.user.id)).distinct()
 
     def perform_create(self, serializer):
         return serializer.save(instructor=self.request.user)

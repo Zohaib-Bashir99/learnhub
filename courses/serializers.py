@@ -6,6 +6,7 @@ from .models import Course, Enrollment
 
 class CourseSerializer(serializers.ModelSerializer):
     instructor_name = serializers.SerializerMethodField(method_name='get_instructor')
+    join_code = serializers.SerializerMethodField(method_name='get_join_code')
     class Meta:
         model = Course
         fields = ['id','title','description','join_code','created_at','updated_at','instructor_name']
@@ -13,6 +14,12 @@ class CourseSerializer(serializers.ModelSerializer):
 
     def get_instructor(self,obj):
         return obj.instructor.get_full_name()
+
+    def get_join_code(self,obj):
+        user = self.context['request'].user
+        if obj.instructor.id == user.id:
+            return obj.join_code
+        return None
 
 
 class JoinCodeSerializer(serializers.Serializer):
