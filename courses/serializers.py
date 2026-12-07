@@ -61,3 +61,14 @@ class EnrollmentSerializer(serializers.ModelSerializer):
 
     def get_course_title(self,obj):
         return obj.course.title
+
+
+
+class CourseMemberSerializer(serializers.ModelSerializer):
+    user = serializers.SerializerMethodField(method_name='get_user_name')
+    class Meta:
+        model = Enrollment
+        fields = ['id','user','joined_date']
+
+    def get_user_name(self,obj):
+        return obj.user.get_full_name()

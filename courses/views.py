@@ -11,9 +11,10 @@ from rest_framework.mixins import (ListModelMixin,
 from rest_framework.generics import ListCreateAPIView,DestroyAPIView
 from rest_framework.views import APIView
 from rest_framework.viewsets import GenericViewSet
+from rest_framework.decorators import action
 from django.db.models import Q
 from .models import Course,Enrollment
-from .serializers import CourseSerializer,JoinCodeSerializer,EnrollmentSerializer
+from .serializers import CourseMemberSerializer, CourseSerializer,JoinCodeSerializer,EnrollmentSerializer
 from .permissions import IsCourseInstructor
 # Create your views here.
 
@@ -26,6 +27,15 @@ class CourseViewSet(ModelViewSet):
 
     def perform_create(self, serializer):
         return serializer.save(instructor=self.request.user)
+
+    @action(detail=True,methods=['GET'],serializer_class=CourseMemberSerializer)
+    def students(self,request,pk=None):
+        course = self.get_object()
+        enrollment = course.enrollments.select_related('user')
+        serializer = self.get_serializer(enrollment,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+        
+
 
 
 
