@@ -50,6 +50,7 @@ class CourseViewSet(ModelViewSet):
 
 
 class EnrollmentApiView(ListModelMixin,CreateModelMixin,DestroyModelMixin,GenericViewSet):
+    queryset = Enrollment.objects.none()
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):

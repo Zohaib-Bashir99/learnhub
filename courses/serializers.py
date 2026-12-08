@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from django.shortcuts import get_object_or_404
 from .models import Course, Enrollment
-
+from typing import Optional
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -12,10 +12,10 @@ class CourseSerializer(serializers.ModelSerializer):
         fields = ['id','title','description','join_code','created_at','updated_at','instructor_name']
         read_only_fields = ['id','join_code','created_at','updated_at']
 
-    def get_instructor(self,obj):
+    def get_instructor(self,obj) -> str:
         return obj.instructor.get_full_name()
 
-    def get_join_code(self,obj):
+    def get_join_code(self,obj) -> Optional[str]:
         user = self.context['request'].user
         if obj.instructor.id == user.id:
             return obj.join_code
@@ -56,10 +56,10 @@ class EnrollmentSerializer(serializers.ModelSerializer):
         model = Enrollment
         fields = ['id','user','course_title','joined_date']
 
-    def get_user_name(self,obj):
+    def get_user_name(self,obj) -> str:
         return obj.user.get_full_name()
 
-    def get_course_title(self,obj):
+    def get_course_title(self,obj) -> str:
         return obj.course.title
 
 
@@ -70,5 +70,5 @@ class CourseMemberSerializer(serializers.ModelSerializer):
         model = Enrollment
         fields = ['id','user','joined_date']
 
-    def get_user_name(self,obj):
+    def get_user_name(self,obj) -> str:
         return obj.user.get_full_name()
