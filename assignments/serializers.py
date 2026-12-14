@@ -1,6 +1,7 @@
+from django.utils import timezone
 from rest_framework import serializers
-from .models import Assignment
-from courses.models import Course
+from .models import Assignment, Submission
+from courses.models import Course, Enrollment
 
 
 class AssignmentSerializer(serializers.ModelSerializer):
@@ -17,3 +18,39 @@ class AssignmentSerializer(serializers.ModelSerializer):
 
         return value
             
+
+class SubmissionSerializer(serializers.ModelSerializer):
+    student = serializers.SerializerMethodField('get_student_name')
+    is_late = serializers.SerializerMethodField('get_is_late')
+    class Meta:
+        model = Submission
+        fields = ['id','student','file','assignment','submitted_at','marks','graded_at','feedback','is_late']
+        read_only_fields = ['id','submitted_at','marks','graded_at','feedback']
+
+
+    def get_student_name(self,obj) -> str:
+        return obj.student.get_full_name()
+
+
+    def get_is_late(self,obj) -> bool:
+        if obj.submitted_at >= obj.assignment.due_date:
+            return True
+        return False
+
+    def validate_assignment(self,value):
+        user = self.context['request'].user
+        course = value.course
+
+        if not Enrollment.objects.filter(user=user,course=course).exists():
+            raise serializers.ValidationError('You are not enrolled in this course')
+
+        if Submission.objects.filter(student=user,assignment=value).exists():
+            raise serializers.ValidationError('You have already submit your assignment')
+
+        return value
+
+
+
+
+
+    

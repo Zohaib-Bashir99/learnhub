@@ -1,9 +1,10 @@
 from django.shortcuts import render
-from rest_framework.viewsets import ModelViewSet
+from rest_framework.viewsets import GenericViewSet, ModelViewSet
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.mixins import ListModelMixin,RetrieveModelMixin,CreateModelMixin
 from django.db.models import Q
-from .models import Assignment
-from .serializers import AssignmentSerializer
+from .models import Assignment, Submission
+from .serializers import AssignmentSerializer, SubmissionSerializer
 from .permissions import IsCourseInstructor
 # Create your views here.
 class AssignmentViewSet(ModelViewSet):
@@ -17,4 +18,16 @@ class AssignmentViewSet(ModelViewSet):
             return [IsAuthenticated(),IsCourseInstructor()]
         return [IsAuthenticated()]
     
+
+
+
+class SubmissionViewSet(ListModelMixin,RetrieveModelMixin,CreateModelMixin,GenericViewSet):
+    def get_queryset(self):
+        return Submission.objects.select_related('student','assignment').filter(Q(student=self.request.user)|Q(assignment__course__instructor=self.request.user))
+
+    def get_serializer_class(self):
+        return SubmissionSerializer
+
+    def perform_create(self, serializer):
+        return serializer.save(student=self.request.user)
     
