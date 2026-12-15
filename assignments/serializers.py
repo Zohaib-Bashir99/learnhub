@@ -51,6 +51,36 @@ class SubmissionSerializer(serializers.ModelSerializer):
 
 
 
+class GradeSerializer(serializers.ModelSerializer):
+    student = serializers.SerializerMethodField('get_student_name')
+    is_late = serializers.SerializerMethodField('get_is_late')
+    class Meta:
+        model = Submission
+        fields = ['id','student','file','assignment','submitted_at','marks','graded_at','feedback','is_late']
+        read_only_fields = ['id','submitted_at','file','assignment','graded_at']
+
+        extra_kwargs = {'marks':{'allow_null':False}}
+
+
+    def get_student_name(self,obj) -> str:
+        return obj.student.get_full_name()
+
+    def get_is_late(self,obj) -> bool:
+            if obj.submitted_at > obj.assignment.due_date:
+                return True
+            return False
+
+    def validate_marks(self,value):
+        total_marks = self.instance.assignment.maximum_marks
+        if total_marks is None or total_marks < value:
+            raise serializers.ValidationError(f"The marks should be less than or equal to {total_marks} ")
+
+        return value
+
+    def update(self, instance, validated_data):
+        if 'marks' in validated_data: 
+            validated_data['graded_at'] = timezone.now()
+        return super().update(instance, validated_data)
 
 
     
