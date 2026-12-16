@@ -164,6 +164,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'Backend for an online classroom platform. Teachers create courses and assignments, students join with a code and submit their work.',
     'VERSION': '0.1.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 MEDIA_ROOT = BASE_DIR / 'media'

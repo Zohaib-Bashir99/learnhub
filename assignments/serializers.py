@@ -83,4 +83,26 @@ class GradeSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 
+
+class SubmissionUpdateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Submission
+        fields = ['id','file','submitted_at']
+        read_only_fields = ['id','submitted_at']
+
+    def validate(self, attrs):
+        if self.instance.graded_at is not None:
+            raise serializers.ValidationError("A graded Submission can't be changed")
+
+        return attrs
+
+    def update(self, instance, validated_data):
+        if 'file' not in validated_data:
+            return instance
+        old_file = instance.file.name
+        validated_data['submitted_at'] = timezone.now()
+        instance = super().update(instance,validated_data)
+        instance.file.storage.delete(old_file)
+        return instance
+
     
