@@ -8,6 +8,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.mixins import DestroyModelMixin, ListModelMixin,RetrieveModelMixin,CreateModelMixin, UpdateModelMixin
 from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from django.db.models import Q
+from django.http import FileResponse, Http404
+import os
 from .models import Assignment, Submission
 from .serializers import AssignmentSerializer, GradeSerializer, SubmissionSerializer, SubmissionUpdateSerializer
 from .permissions import IsCourseInstructor, IsSubmissionInstructor, IsSubmissionOwner
@@ -68,6 +70,16 @@ class SubmissionViewSet(ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data,status=status.HTTP_200_OK)
+
+
+    @action(detail=True, methods=['get'])
+    def download(self, request, pk=None):
+        doc = self.get_object()                                  
+        try:
+            handle = doc.file.open('rb')                         
+        except FileNotFoundError:
+            raise Http404('The file is missing.')                
+        return FileResponse(handle, as_attachment=True, filename=os.path.basename(doc.file.name))
 
 
     
