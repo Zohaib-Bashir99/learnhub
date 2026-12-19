@@ -161,7 +161,7 @@ SIMPLE_JWT = {
 
 SPECTACULAR_SETTINGS = {
     'TITLE': 'LearnHub API',
-    'DESCRIPTION': 'Backend for an online classroom platform. Teachers create courses and assignments, students join with a code and submit their work.',
+    'DESCRIPTION': 'LearnHub is a backend API for managing online courses. Teachers create courses and assignments, students join with a code and submit their work as files, and teachers grade it.',
     'VERSION': '0.1.0',
     'SERVE_INCLUDE_SCHEMA': False,
     'COMPONENT_SPLIT_REQUEST': True,
